@@ -1,0 +1,42 @@
+<div style="padding:20px;">
+  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
+    <h2 style="font-size:1.1rem; font-weight:600; color:#e5e7eb; margin:0;">Difficulty Tagger</h2>
+    <button id="dt-analyze" style="background:#2563eb; color:white; padding:6px 14px; border-radius:6px; border:none; cursor:pointer;">Analyze Library</button>
+    <label style="color:#9ca3af; display:flex; align-items:center; gap:6px; font-size:0.9rem;">
+      <input type="checkbox" id="dt-overwrite"> Overwrite existing ratings
+    </label>
+    <label style="color:#9ca3af; display:flex; align-items:center; gap:6px; font-size:0.9rem;">
+      Preferred arrangement
+      <select id="dt-preferred" style="background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:4px; padding:3px 6px;">
+        <option value="">Any (hardest)</option>
+        <option value="Lead">Lead</option>
+        <option value="Rhythm">Rhythm</option>
+        <option value="Bass">Bass</option>
+        <option value="Combo">Combo</option>
+        <option value="Vocals">Vocals</option>
+      </select>
+    </label>
+    <span id="dt-status" style="color:#9ca3af; font-size:0.9rem;"></span>
+  </div>
+
+  <div id="dt-stats" style="display:flex; gap:24px; margin-bottom:16px;"></div>
+
+  <div style="margin-bottom:8px; color:#e5e7eb; font-size:0.85rem; font-weight:600;">Difficulty distribution</div>
+  <div id="dt-level-stats" style="display:flex; gap:20px; margin-bottom:20px;"></div>
+
+  <div id="dt-arrangement-section" style="display:none;">
+    <div style="margin-bottom:8px; color:#e5e7eb; font-size:0.85rem; font-weight:600;">Arrangements seen in last scan</div>
+    <div id="dt-arrangement-stats" style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;"></div>
+  </div>
+
+  <table style="width:100%; border-collapse:collapse; color:#d1d5db; font-size:0.85rem;">
+    <thead>
+      <tr style="text-align:left; border-bottom:1px solid #374151;">
+        <th style="padding:6px 8px;">Pak</th>
+        <th style="padding:6px 8px;">Level</th>
+        <th style="padding:6px 8px;">Result</th>
+      </tr>
+    </thead>
+    <tbody id="dt-results"></tbody>
+  </table>
+</div>

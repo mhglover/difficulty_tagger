@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+# `song` (Note/Chord/Arrangement/ChordTemplate) is a host-provided module —
+# this test only runs meaningfully checked out inside a feedBack install at
+# <feedBack>/plugins/difficulty_tagger/, so the host's lib/ is two levels up.
+pythonpath = [".", "../../lib"]

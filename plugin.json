@@ -1,0 +1,12 @@
+{
+  "id": "difficulty_tagger",
+  "name": "Difficulty Tagger",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Scores each sloppak/feedpak's difficulty and fills in your personal difficulty rating.",
+  "category": "tools",
+  "nav": { "label": "Difficulty Tagger", "screen": "plugin-difficulty_tagger" },
+  "screen": "screen.html",
+  "script": "screen.js",
+  "routes": "routes.py"
+}
