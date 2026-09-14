@@ -99,18 +99,30 @@ def bucket_score(score: float) -> int:
 
 
 if __name__ == "__main__":
+    # Reads arrangements via pak_reader instead of unpacking the pack into a
+    # temp dir.
     import argparse
+    import sys
     import tempfile
     from pathlib import Path
 
-    from sloppak import load_song
+    # feedBack's bundled Python is an embeddable build whose ._pth file keeps the
+    # script's own folder off sys.path, so add it for the pak_reader sibling.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+    import sloppak
+    from song import arrangement_from_wire
+
+    import pak_reader
 
     parser = argparse.ArgumentParser(description="Score a sloppak's arrangements for difficulty.")
     parser.add_argument("path", type=Path, help="Path to a .sloppak file or directory")
     args = parser.parse_args()
 
-    loaded = load_song(args.path.name, args.path.parent, Path(tempfile.mkdtemp()))
-    for arr in loaded.song.arrangements:
+    with tempfile.TemporaryDirectory() as unpack_dir:  # only used by older cores
+        arrangements, _ = pak_reader.read_arrangements(
+            args.path, args.path.name, args.path.parent, Path(unpack_dir), sloppak, arrangement_from_wire)
+    for arr in arrangements:
         result = score_arrangement(arr)
         factor_str = ", ".join(f"{k}={v:.0f}" for k, v in result.factors.items())
         print(f"{arr.name:20s} level={result.level}  score={result.score:5.1f}  ({factor_str})")
