@@ -9,6 +9,9 @@ arrangement (e.g. "Bass") weights that arrangement's own score more heavily
 instead of always taking the hardest one regardless of what you actually
 play. Never overwrites a rating you've set yourself unless you tick
 "overwrite" — this only fills in what's currently unset.
+
+Arrangements are read straight out of each pack via pak_reader.py rather than
+load_song(), which would unpack every pack into the cache.
 """
 
 from pathlib import Path
@@ -16,7 +19,9 @@ from pathlib import Path
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from sloppak import is_sloppak, load_song
+import sloppak as sloppak_mod
+from sloppak import is_sloppak
+from song import arrangement_from_wire
 
 # How many times a preferred arrangement's score counts vs. the hardest of
 # the rest, when blending toward a song-level score. 2.0 = preferred counts
@@ -67,8 +72,12 @@ def setup(app, context):
     log = context["log"]
     meta_db = context["meta_db"]
     difficulty_mod = context["load_sibling"]("difficulty")
+    pak_reader = context["load_sibling"]("pak_reader")
     score_arrangement = difficulty_mod.score_arrangement
     bucket_score = difficulty_mod.bucket_score
+    if not pak_reader.supports_member_reads(sloppak_mod):
+        log.warning("difficulty_tagger: this feedBack core can't read single pack members; "
+                    "analysis will unpack each pack into the cache")
     router = APIRouter(prefix="/api/plugins/difficulty_tagger")
 
     def _dlc_root() -> Path | None:
@@ -112,11 +121,14 @@ def setup(app, context):
         # actually opening each pak, so this is a byproduct of a real scan
         # rather than something /stats (cheap, filename-only) can offer.
         arrangement_counts: dict[str, int] = {}
+        unpacked = 0  # packs that had to be extracted (older cores only)
         for pak_path in _iter_pak_paths(dlc):
             filename = "/".join(pak_path.relative_to(dlc).parts)
             try:
-                loaded = load_song(filename, dlc, unpack_cache)
-                arr_scores = [(arr.name, score_arrangement(arr)) for arr in loaded.song.arrangements]
+                arrangements, was_unpacked = pak_reader.read_arrangements(
+                    pak_path, filename, dlc, unpack_cache, sloppak_mod, arrangement_from_wire)
+                unpacked += was_unpacked
+                arr_scores = [(arr.name, score_arrangement(arr)) for arr in arrangements]
             except Exception as e:
                 log.warning("difficulty_tagger: failed to score %s: %s", filename, e)
                 results.append({"filename": filename, "error": str(e)})
@@ -137,7 +149,7 @@ def setup(app, context):
         errors = sum(1 for r in results if "error" in r)
         return JSONResponse({
             "scanned": len(results), "tagged": tagged, "errors": errors, "results": results,
-            "arrangement_counts": arrangement_counts,
+            "arrangement_counts": arrangement_counts, "unpacked": unpacked,
         })
 
     app.include_router(router)
