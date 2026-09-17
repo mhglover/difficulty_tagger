@@ -1,10 +1,11 @@
 {
   "id": "difficulty_tagger",
   "name": "Difficulty Tagger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": false,
   "description": "Scores each sloppak/feedpak's difficulty and fills in your personal difficulty rating.",
   "category": "tools",
+  "homepage": "https://github.com/mhglover/difficulty_tagger",
   "nav": { "label": "Difficulty Tagger", "screen": "plugin-difficulty_tagger" },
   "screen": "screen.html",
   "script": "screen.js",
